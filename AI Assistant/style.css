@@ -1,0 +1,45 @@
+body{
+    background:black;
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+
+input{
+    width:300px;
+    padding:10px;
+}
+
+button{
+    padding:10px;
+}
+.dark{
+
+    background:black;
+
+    color:white;
+
+}
+.blue{
+
+    background:#1e3a8a;
+
+    color:white;
+
+}
+
+.green{
+
+    background:#14532d;
+
+    color:white;
+
+}
+
+.purple{
+
+    background:#581c87;
+
+    color:white;
+
+}

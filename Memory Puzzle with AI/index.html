@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Puzzle</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🧩 Memory Puzzle Game</h1>
+<h2 id="moves">Moves: 0</h2>
+<h2 id="timer">Time: 0s</h2>
+<h2 id="playerScore">
+
+Player: 0
+
+</h2>
+
+<h2 id="aiScore">
+
+AI: 0
+
+</h2>
+<h2 id="gamesPlayed">Games Played: 0</h2>
+
+<h2 id="bestScore">Best Score: --</h2>
+<button onclick="restartGame()">Restart Game</button>
+<button onclick="toggleDarkMode()">Dark Mode</button>
+
+<select id="themeSelect" onchange="changeTheme(this.value)">
+    <option value="">Default</option>
+    <option value="blue">Blue</option>
+    <option value="green">Green</option>
+    <option value="purple">Purple</option>
+</select>
+<select id="gameMode">
+    <option value="human">
+        Human
+    </option>
+
+    <option value="ai">
+        Human vs AI
+    </option>
+</select>
+<select id="difficulty">
+
+    <option value="easy">
+
+        Easy
+
+    </option>
+
+    <option value="hard">
+
+        Hard
+
+    </option>
+
+</select>
+
+<button onclick="showHint()">
+👁️ Hint
+</button>
+<button onclick="toggleSound()"
+id="soundBtn">
+
+🔊 Sound On
+
+</button>
+<div class="game-board">
+
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+<div class="card">?</div>
+
+</div>
+
+<script src="script.js"></script>
+
+<script src="hub-bridge.js"></script>
+
+</body>
+</html>

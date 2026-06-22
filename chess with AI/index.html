@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chess with AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>♟️ Chess with AI</h1>
+<h2 id="turn">turn: White</h2>
+ 
+<button onclick="undoMove()">Undo Move</button>
+<button onclick="resetGame()">Reset Game</button>
+<button onclick="restartGame()">Restart Game</button>
+<button onclick="showHint()">Hint</button>
+<button id="musicToggleButton" onclick="toggleBackgroundMusic()">🎵 Mute Music</button>
+<button onclick="toggleDarkMode()">Dark Mode</button>
+<button onclick="saveGame()">Save Game</button>
+<button onclick="loadGame()">Load Game</button>
+
+<select id="modeSelector" onchange="setGameMode(this.value)">
+    <option value="ai">Human vs AI</option>
+    <option value="human">Human vs Human</option>
+</select>
+
+<select onchange="changeTheme(this.value)">
+    <option value="classic">Classic</option>
+    <option value="wood">Wooden</option>
+    <option value="blue">Blue</option>
+</select>
+
+<select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="hard">Hard</option>
+</select>
+
+<h2>Move History</h2>
+<ul id="moveHistory"></ul>
+
+<div id="whiteTimer">White Time: 10:00</div>
+<div id="blackTimer">Black Time: 10:00</div>
+
+<div class="board"></div>
+ 
+<h3>Statistics</h3>
+<div id="stats">
+    Moves: 0<br>
+    Captures: 0<br>
+    Checks: 0<br>
+</div>
+
+<h3>Moves</h3>
+<div id="notation"></div>
+
+<h3>White Captured</h3>
+<div id="whiteCaptured"></div>
+
+<h3>Black Captured</h3>
+<div id="blackCaptured"></div>
+
+<script src="script.js"></script>
+<script src="hub-bridge.js"></script>
+
+</body>
+</html>

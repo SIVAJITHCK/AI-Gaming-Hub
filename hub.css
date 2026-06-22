@@ -1,0 +1,31 @@
+:root{
+  --bg:#f4f7fb;--card:#ffffff;--text:#0b1a2b;--muted:#6b7785;--accent:#6c5ce7;
+}
+body.dark{--bg:#0e1114;--card:#0f1720;--text:#e6eef8;--muted:#98a4b2;--accent:#7b61ff}
+body.classic{--bg:#efe8dd;--card:#fff6ec;--accent:#8b5e3c}
+body.wood{--bg:#efe2d0;--card:#f7efe6;--accent:#6b4f2a}
+body.blue{--bg:#eaf4ff;--card:#ffffff;--accent:#1e90ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column}
+.hub-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(90deg,rgba(0,0,0,0.02),transparent);border-bottom:1px solid rgba(0,0,0,0.05)}
+.hub-header h1{margin:0;font-size:18px}
+.controls{display:flex;gap:8px;align-items:center}
+.controls select{padding:6px;border-radius:6px;border:1px solid rgba(0,0,0,0.08)}
+.controls button{padding:8px 10px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer}
+.hub-main{display:flex;flex:1;gap:12px;padding:16px}
+.card-panel{width:320px;display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);cursor:pointer;transition:transform .22s,box-shadow .22s;display:flex;gap:12px;align-items:center}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(15,23,42,0.12)}
+.card .icon{font-size:28px;width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,rgba(0,0,0,0.04),transparent);display:flex;align-items:center;justify-content:center}
+.viewer{flex:1;display:flex;flex-direction:column;border-radius:12px;overflow:hidden}
+.viewer-toolbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-bottom:1px solid rgba(0,0,0,0.04)}
+.iframe-container{flex:1;position:relative;background:#00000011}
+.iframe-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease}
+.iframe-container iframe.visible{opacity:1}
+.hub-footer{padding:10px;text-align:center;font-size:13px;color:var(--muted);background:linear-gradient(0deg,transparent,rgba(0,0,0,0.02))}
+
+@media (max-width:900px){
+  .hub-main{flex-direction:column}
+  .card-panel{width:100%;grid-template-columns:repeat(2,1fr)}
+  .viewer{height:60vh}
+}

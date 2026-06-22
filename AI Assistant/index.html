@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Echo - AI Gaming Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>🤖 AI Game Guide & Gaming Coach</h1>
+
+    <input type="text" id="question" placeholder="Ask about Memory Puzzle, Tic-Tac-Toe, Space Shooter,Scores or Strategies">
+<h3>Suggested Questions</h3>
+
+<button onclick="askSuggestion('How do I play Chess?')">
+How do I play Chess?
+</button>
+
+<button onclick="askSuggestion('Explain Hard AI.')">
+Explain Hard AI
+</button>
+
+<button onclick="askSuggestion('Which game should I play?')">
+Which game should I play?
+</button>
+
+<button onclick="askSuggestion('Give Memory Puzzle tips.')">
+Give Memory Puzzle tips
+</button>
+    <button onclick="answerQuestion()">Ask</button>
+    <button onclick="clearChat()"> Clear Chat</button>
+<button onclick="toggleDarkMode()">Dark Mode</button>
+<select id="themeSelect"
+onchange="changeTheme()">
+
+<option value="">
+Default
+</option>
+
+<option value="blue">
+Blue
+</option>
+
+<option value="green">
+Green
+</option>
+
+<option value="purple">
+Purple
+</option>
+
+</select>
+
+<div id="chat"></div>
+
+
+    <script src="script.js"></script>
+
+    <script src="hub-bridge.js"></script>
+
+</body>
+</html>

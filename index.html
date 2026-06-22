@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>🎮 AI Gaming Hub</title>
+    <link rel="stylesheet" href="hub.css">
+  </head>
+  <body>
+    <header class="hub-header">
+      <h1>🎮 AI Gaming Hub</h1>
+      <div class="controls">
+        <label class="theme-toggle">
+          <select id="themeSelect" aria-label="Theme selector">
+            <option value="">Default</option>
+            <option value="dark">Dark</option>
+            <option value="classic">Classic</option>
+            <option value="wood">Wood</option>
+            <option value="blue">Blue</option>
+          </select>
+        </label>
+        <button id="muteBtn" title="Mute/unmute all">🔈 Mute</button>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <section class="card-panel" id="cardPanel">
+        <div class="card" data-folder="chess with AI">
+          <div class="icon">♟</div>
+          <h3>Chess with AI</h3>
+          <p>Classic chess vs AI or human opponent.</p>
+        </div>
+        <div class="card" data-folder="TicTacToe with AI">
+          <div class="icon">❌</div>
+          <h3>Tic‑Tac‑Toe with AI</h3>
+          <p>Play smart or easy AI, tracks scores and settings.</p>
+        </div>
+        <div class="card" data-folder="Memory Puzzle with AI">
+          <div class="icon">🧩</div>
+          <h3>Memory Puzzle with AI</h3>
+          <p>Match pairs with optional AI opponent.</p>
+        </div>
+        <div class="card" data-folder="AI Assistant">
+          <div class="icon">🤖</div>
+          <h3>Echo AI Assistant</h3>
+          <p>Chat, ask questions, and experiment with the assistant.</p>
+        </div>
+      </section>
+
+      <section class="viewer">
+        <div class="viewer-toolbar">
+          <span id="currentLabel">Select a game</span>
+          <button id="openNewTab" title="Open current in new tab">↗ Open</button>
+        </div>
+        <div id="iframeContainer" class="iframe-container">
+          <!-- iframes are created dynamically to preserve state -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="hub-footer">Built to unify local projects — works with Live Server</footer>
+
+    <script src="hub.js"></script>
+  </body>
+</html>

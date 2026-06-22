@@ -1,0 +1,1726 @@
+const board = document.querySelector(".board");
+
+const pieces = [
+    ["♜","♞","♝","♛","♚","♝","♞","♜"],
+    ["♟","♟","♟","♟","♟","♟","♟","♟"],
+    ["","","","","","","",""] ,
+    ["","","","","","","",""] ,
+    ["","","","","","","",""] ,
+    ["","","","","","","",""] ,
+    ["♙","♙","♙","♙","♙","♙","♙","♙"],
+    ["♖","♘","♗","♕","♔","♗","♘","♖"]
+];
+
+let selectedSquare = null;
+let currentPlayer = "white";
+let selectedRow = null;
+let selectedCol = null;
+let whiteKingMoved = false;
+let blackKingMoved = false;
+let whiteLeftRookMoved = false;
+let whiteRightRookMoved = false;
+let blackLeftRookMoved = false;
+let blackRightRookMoved = false;
+let moveHistory = [];
+let moveCount = 1;
+let gameMode = "ai"; // Default to AI mode
+let gameOver = false;
+let whiteCapturedPieces = [];
+let blackCapturedPieces = [];
+let whiteTime = 600;
+let blackTime = 600;
+let gameResult = "";
+let totalMoves = 0;
+let totalCaptures = 0;
+let totalChecks = 0;
+let moveNumber = 1;
+let notationHistory = [];
+
+
+const moveSound = new Audio("sounds/move.mp3");
+
+const captureSound = new Audio("sounds/capture.mp3");
+
+const checkSound = new Audio("sounds/check.mp3");
+
+const backgroundMusic =
+new Audio("sounds/background.mp3");
+
+backgroundMusic.loop = true;
+backgroundMusic.volume = 0.3;
+
+const whitePieces = ["♙","♖","♘","♗","♕","♔"];
+const blackPieces = ["♟","♜","♞","♝","♛","♚"];
+
+function isWhite(piece) {
+    return whitePieces.includes(piece);
+}
+
+function isBlack(piece) {
+    return blackPieces.includes(piece);
+}
+
+function isSameColor(pieceA, pieceB) {
+    return pieceA && pieceB && ((isWhite(pieceA) && isWhite(pieceB)) || (isBlack(pieceA) && isBlack(pieceB)));
+}
+
+function isOpponent(pieceA, pieceB) {
+    return pieceA && pieceB && ((isWhite(pieceA) && isBlack(pieceB)) || (isBlack(pieceA) && isWhite(pieceB)));
+}
+
+function isPathClear(fromRow, fromCol, toRow, toCol) {
+    const rowStep = Math.sign(toRow - fromRow);
+    const colStep = Math.sign(toCol - fromCol);
+    let row = fromRow + rowStep;
+    let col = fromCol + colStep;
+
+    while (row !== toRow || col !== toCol) {
+        if (pieces[row][col] !== "") {
+            return false;
+        }
+        row += rowStep;
+        col += colStep;
+    }
+
+    return true;
+}
+
+function canMovePiece(piece, fromRow, fromCol, toRow, toCol) {
+    if (!piece) {
+        return false;
+    }
+
+    if (fromRow === toRow && fromCol === toCol) {
+        return false;
+    }
+
+    const targetPiece = pieces[toRow][toCol];
+    if(isSameColor(piece, targetPiece)) {
+        return false;
+    }
+    const dRow = toRow - fromRow;
+    const dCol = toCol - fromCol;
+    const absRow = Math.abs(dRow);
+    const absCol = Math.abs(dCol);
+
+
+    }
+
+    switch (piece) {
+        case "♙":
+            if (dCol === 0 && dRow === -1 && targetPiece === "") {
+                return true;
+            }
+            if (dCol === 0 && dRow === -2 && fromRow === 6 && targetPiece === "" && pieces[fromRow - 1][fromCol] === "") {
+                return true;
+            }
+            if (absCol === 1 && dRow === -1 && isOpponent(piece, targetPiece)) {
+                return true;
+            }
+            return false;
+        case "♟":
+            if (dCol === 0 && dRow === 1 && targetPiece === "") {
+                return true;
+            }
+            if (dCol === 0 && dRow === 2 && fromRow === 1 && targetPiece === "" && pieces[fromRow + 1][fromCol] === "") {
+                return true;
+            }
+            if (absCol === 1 && dRow === 1 && isOpponent(piece, targetPiece)) {
+                return true;
+            }
+            return false;
+        case "♖":
+        case "♜":
+            if ((dRow === 0 && dCol !== 0) || (dCol === 0 && dRow !== 0)) {
+                return isPathClear(fromRow, fromCol, toRow, toCol);
+            }
+            return false;
+        case "♗":
+        case "♝":
+            if (absRow === absCol && absRow > 0) {
+                return isPathClear(fromRow, fromCol, toRow, toCol);
+            }
+            return false;
+        case "♕":
+        case "♛":
+            if ((dRow === 0 && dCol !== 0) || (dCol === 0 && dRow !== 0) || (absRow === absCol && absRow > 0)) {
+                return isPathClear(fromRow, fromCol, toRow, toCol);
+            }
+            return false;
+        case "♘":
+        case "♞":
+            return (absRow === 2 && absCol === 1) || (absRow === 1 && absCol === 2);
+case "♔":
+
+    if (absRow <= 1 && absCol <= 1) {
+        return true;
+    }
+
+    if (
+        fromRow === 7 &&
+        fromCol === 4 &&
+        toRow === 7 &&
+        toCol === 6 &&
+        !whiteKingMoved &&
+        !whiteRightRookMoved &&
+        pieces[7][5] === "" &&
+        pieces[7][6] === ""
+    ) {
+        return true;
+    }
+
+    if (
+        fromRow === 7 &&
+        fromCol === 4 &&
+        toRow === 7 &&
+        toCol === 2 &&
+        !whiteKingMoved &&
+        !whiteLeftRookMoved &&
+        pieces[7][1] === "" &&
+        pieces[7][2] === "" &&
+        pieces[7][3] === ""
+    ) {
+        return true;
+    }
+
+    return false;
+
+case "♚":
+
+    if (absRow <= 1 && absCol <= 1) {
+        return true;
+    }
+
+    if (
+        fromRow === 0 &&
+        fromCol === 4 &&
+        toRow === 0 &&
+        toCol === 6 &&
+        !blackKingMoved &&
+        !blackRightRookMoved &&
+        pieces[0][5] === "" &&
+        pieces[0][6] === ""
+    ) {
+        return true;
+    }
+
+    if (
+        fromRow === 0 &&
+        fromCol === 4 &&
+        toRow === 0 &&
+        toCol === 2 &&
+        !blackKingMoved &&
+        !blackLeftRookMoved &&
+        pieces[0][1] === "" &&
+        pieces[0][2] === "" &&
+        pieces[0][3] === ""
+    ) {
+        return true;
+    }
+
+    return false;
+        default:
+            return false;
+    }
+
+function updateSquare(row, col) {
+    const square = board.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+    if (square) {
+        square.innerHTML = pieces[row][col];
+    }
+}
+
+function clearSelection() {
+    if (selectedSquare) {
+        selectedSquare.style.border = "";
+    }
+    selectedSquare = null;
+    selectedRow = null;
+    selectedCol = null;
+}
+
+function switchTurn() {
+    currentPlayer = currentPlayer === "white" ? "black" : "white";
+    document.getElementById("turn").innerHTML = currentPlayer === "white" ? "Turn: White" : "Turn: Black";
+}
+
+function promotePawn(row, col) {
+    const piece = pieces[row][col];
+    if (piece === "♙" && row === 0) {
+        pieces[row][col] = "♕";
+        updateSquare(row, col);
+    } else if (piece === "♟" && row === 7) {
+        pieces[row][col] = "♛";
+        updateSquare(row, col);
+    }
+}
+
+for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+        let square = document.createElement("div");
+
+        square.classList.add("square");
+
+        if ((row + col) % 2 === 0) {
+            square.classList.add("white");
+        } else {
+            square.classList.add("black");
+        }
+
+        square.innerHTML = pieces[row][col];
+        square.dataset.row = row;
+        square.dataset.col = col;
+
+        square.addEventListener("click", function () {
+            if (gameOver) {
+                return;
+            }
+            const targetRow = Number(square.dataset.row);
+            const targetCol = Number(square.dataset.col);
+            const targetPiece = pieces[targetRow][targetCol];
+
+            if (selectedSquare === null) {
+                if (
+                    (currentPlayer === "white" && isWhite(square.innerHTML)) ||
+                    (currentPlayer === "black" && isBlack(square.innerHTML))
+                ) {
+                    selectedSquare = square;
+                    selectedSquare.style.border = "3px solid red";
+                    selectedRow = targetRow;
+                    selectedCol = targetCol;
+                    highlightLegalMoves(targetRow, targetCol);
+                }
+                return;
+            }
+
+            if (square === selectedSquare) {
+                clearHighlights();
+                clearSelection();
+                return;
+            }
+
+            const selectedPiece = pieces[selectedRow][selectedCol];
+
+            if (
+                (currentPlayer === "white" && isWhite(targetPiece)) ||
+                (currentPlayer === "black" && isBlack(targetPiece))
+            ) {
+                selectedSquare.style.border = "";
+                selectedSquare = square;
+                selectedSquare.style.border = "3px solid red";
+                selectedRow = targetRow;
+                selectedCol = targetCol;
+                return;
+            }
+
+            if (!canMovePiece(selectedPiece, selectedRow, selectedCol, targetRow, targetCol)) {
+                clearHighlights();
+                clearSelection();
+                return;
+            }
+
+
+            let capturedPiece = pieces[targetRow][targetCol];
+
+            if (capturedPiece) {
+                if (isWhite(capturedPiece)) {
+                    whiteCapturedPieces.push(capturedPiece);
+                } else {
+                    blackCapturedPieces.push(capturedPiece);
+                }
+            }
+
+            pieces[targetRow][targetCol] = selectedPiece;
+            pieces[selectedRow][selectedCol] = "";
+            if (pieces[targetRow][targetCol] !== "") {
+
+    if (isWhite(pieces[targetRow][targetCol])) {
+
+        whiteCaptured.push(
+            pieces[targetRow][targetCol]
+        );
+
+        document.getElementById(
+            "whiteCaptured"
+        ).innerHTML =
+        whiteCaptured.join(" ");
+
+    }
+    else {
+
+        blackCaptured.push(
+            pieces[targetRow][targetCol]
+        );
+
+        document.getElementById(
+            "blackCaptured"
+        ).innerHTML =
+        blackCaptured.join(" ");
+
+    }
+
+}
+
+if (isKingInCheck(currentPlayer)) {
+
+    pieces[selectedRow][selectedCol] = selectedPiece;
+    pieces[targetRow][targetCol] = capturedPiece;
+
+    alert("Illegal move! Your king would remain in check.");
+
+    clearSelection();
+    return;
+}
+moveHistory.push(JSON.parse(JSON.stringify(pieces)));
+
+if (pieces[targetRow][targetCol] !== "") {
+
+    if (isWhite(pieces[targetRow][targetCol])) {
+
+        whiteCaptured.push(
+            pieces[targetRow][targetCol]
+        );
+
+        document.getElementById(
+            "whiteCaptured"
+        ).innerHTML =
+        whiteCaptured.join(" ");
+
+    }
+    else {
+
+        blackCaptured.push(
+            pieces[targetRow][targetCol]
+        );
+
+        document.getElementById(
+            "blackCaptured"
+        ).innerHTML =
+        blackCaptured.join(" ");
+
+    }
+
+}
+let isCapture = pieces[targetRow][targetCol] !== "";
+
+pieces[targetRow][targetCol] = selectedPiece;
+pieces[selectedRow][selectedCol] = "";
+
+updateSquare(targetRow, targetCol);
+updateSquare(selectedRow, selectedCol);
+addNotation(selectedPiece, targetRow, targetCol);
+
+if (isCapture) {
+    totalCaptures++;
+    captureSound.play();
+}
+else {
+    moveSound.play();
+}
+ addMoveToHistory(selectedupdateSquarePiece, selectedRow, selectedCol, targetRow, targetCol);
+
+promotePawn(targetRow, targetCol);
+
+if (isKingInCheck("white")) {
+    checkSound.play();
+    alert("White King is in Check!");
+}
+
+if (isKingInCheck("black")) {
+    checkSound.play();
+    alert("Black King is in Check!");
+}
+clearHighlights();
+clearSelection();
+switchTurn();
+totalMoves++;
+updateStats();
+
+if (
+    isKingInCheck(currentPlayer) &&
+    !hasAnyLegalMove(currentPlayer)
+) {
+
+   gameResult =
+(currentPlayer === "white"
+    ? "White"
+    : "Black") +
+" is Checkmated!";
+
+gameOver = true;
+
+showGameOver();
+}
+
+if (gameMode === "ai" && currentPlayer === "black") 
+{
+    setTimeout(function () {
+        aiMove();
+    }, 500);
+}
+
+pieces[selectedRow][selectedCol] = selectedPiece;
+pieces[targetRow][targetCol] = capturedPiece;
+moveHistory.push(JSON.parse(JSON.stringify(pieces)));
+            pieces[targetRow][targetCol] = selectedPiece;
+            pieces[selectedRow][selectedCol] = "";
+            updateSquare(targetRow, targetCol);
+updateSquare(selectedRow, selectedCol);
+
+promotePawn(targetRow, targetCol);
+
+if (isKingInCheck("white")) {
+    checkSound.play();
+    totalChecks++;
+    updateStats();
+    alert("White King is in Check!");
+}
+
+if (isKingInCheck("black")) {
+    checkSound.play();
+    totalChecks++;
+    updateStats();
+    alert("Black King is in Check!");
+}
+if (isKingInCheck("white") && !hasAnyLegalMove("white")) {
+    alert("Checkmate! Black wins!");
+}
+
+if (isKingInCheck("black") && !hasAnyLegalMove("black")) {
+    alert("Checkmate! White wins!");
+}
+if (isStalemate("white") || isStalemate("black")) {
+    alert("Stalemate! It's a draw!");
+}
+
+            if (selectedPiece === "♔" && selectedRow === 7 && selectedCol === 4) {
+
+    if (targetCol === 6) {
+
+        pieces[7][5] = "♖";
+        pieces[7][7] = "";
+
+    }
+
+    if (targetCol === 2) {
+
+        pieces[7][3] = "♖";
+        pieces[7][0] = "";
+
+    }
+
+}
+
+if (selectedPiece === "♚" && selectedRow === 0 && selectedCol === 4) {
+
+    if (targetCol === 6) {
+
+        pieces[0][5] = "♜";
+        pieces[0][7] = "";
+
+    }
+
+    if (targetCol === 2) {
+
+        pieces[0][3] = "♜";
+        pieces[0][0] = "";
+
+    }
+
+}
+
+            if (selectedPiece === "♔") {
+                whiteKingMoved = true;
+            }
+            if (selectedPiece === "♚") {
+                blackKingMoved = true;
+            }
+            if (selectedPiece === "♖" && selectedCol === 0){
+                whiteLeftRookMoved = true;
+            }
+            if (selectedPiece === "♖" && selectedCol === 7){
+                whiteRightRookMoved = true;
+            }
+            if (selectedPiece === "♜" && selectedCol === 0){
+                blackLeftRookMoved = true;
+            }
+            if (selectedPiece === "♜" && selectedCol === 7){
+                blackRightRookMoved = true;
+            }
+            updateSquare(targetRow, targetCol);
+            updateSquare(selectedRow, selectedCol);
+
+            promotePawn(targetRow, targetCol);
+            clearSelection();
+            clearHighlights();
+            switchTurn();
+        });
+
+        board.appendChild(square);
+    }
+}
+
+function undoMove() {
+
+    if (moveHistory.length > 0) {
+
+        let previousBoard = moveHistory.pop();
+
+        for (let row = 0; row < 8; row++) {
+
+            for (let col = 0; col < 8; col++) {
+
+                pieces[row][col] = previousBoard[row][col];
+
+                updateSquare(row, col);
+
+            }
+        }
+            function resetGame() {
+
+                location.reload();
+
+        }
+        function restartGame() {
+            location.reload();
+        }
+
+        switchTurn();
+
+    }
+function hasAnyLegalMove(color) {
+
+    for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+        for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+            let piece = pieces[fromRow][fromCol];
+
+            if (
+                (color === "white" && isWhite(piece)) ||
+                (color === "black" && isBlack(piece))
+            ) {
+
+                for (let toRow = 0; toRow < 8; toRow++) {
+
+                    for (let toCol = 0; toCol < 8; toCol++) {
+
+                        if (canMovePiece(piece, fromRow, fromCol, toRow, toCol)) {
+
+                            let capturedPiece = pieces[toRow][toCol];
+
+                            pieces[toRow][toCol] = piece;
+                            pieces[fromRow][fromCol] = "";
+
+                            let kingSafe = !isKingInCheck(color);
+
+                            pieces[fromRow][fromCol] = piece;
+                            pieces[toRow][toCol] = capturedPiece;
+
+                            if (kingSafe) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+}
+function isKingInCheck(color) {
+
+    let kingPiece = color === "white" ? "♔" : "♚";
+
+    let kingRow = -1;
+    let kingCol = -1;
+
+    for (let row = 0; row < 8; row++) {
+
+        for (let col = 0; col < 8; col++) {
+
+            if (pieces[row][col] === kingPiece) {
+
+                kingRow = row;
+                kingCol = col;
+
+            }
+
+        }
+
+    }
+
+    for (let row = 0; row < 8; row++) {
+
+        for (let col = 0; col < 8; col++) {
+
+            let piece = pieces[row][col];
+
+            if (
+                (color === "white" && isBlack(piece)) ||
+                (color === "black" && isWhite(piece))
+            ) {
+
+                if (
+                    canMovePiece(
+                        piece,
+                        row,
+                        col,
+                        kingRow,
+                        kingCol
+                    )
+                ) {
+
+                    return true;
+
+                }
+
+            }
+
+        }
+
+    }
+
+    return false;
+
+}
+
+function isStalemate(color) {
+    return !isKingInCheck(color) && !hasAnyLegalMove(color);
+}
+function addMoveToHistory(piece, fromRow, fromCol, toRow, toCol) {
+
+    let item = document.createElement("li");
+
+    item.innerHTML =
+        moveCount + ". " +
+        piece + " (" +
+        fromRow + "," +
+        fromCol + ") → (" +
+        toRow + "," +
+        toCol + ")";
+
+    document.getElementById("moveHistoryList").appendChild(item);
+
+    moveCount++;
+
+}
+
+function aiMove() {
+
+    let possibleMoves = [];
+
+    for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+        for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+            let piece = pieces[fromRow][fromCol];
+
+            if (isBlack(piece)) {
+
+                for (let toRow = 0; toRow < 8; toRow++) {
+
+                    for (let toCol = 0; toCol < 8; toCol++) {
+
+                       if (
+    canMovePiece(
+        piece,
+        fromRow,
+        fromCol,
+        toRow,
+        toCol
+    )
+) {
+
+    let capturedPiece = pieces[toRow][toCol];
+
+    pieces[toRow][toCol] = piece;
+    pieces[fromRow][fromCol] = "";
+
+    if (!isKingInCheck("black")) {
+
+        possibleMoves.push({
+            fromRow,
+            fromCol,
+            toRow,
+            toCol
+        });
+
+    }
+
+    pieces[fromRow][fromCol] = piece;
+    pieces[toRow][toCol] = capturedPiece;
+
+}
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
+if (possibleMoves.length === 0) {
+
+    return;
+
+}
+
+let captureMoves = [];
+
+for (let move of possibleMoves) {
+
+    let targetPiece = pieces[move.toRow][move.toCol];
+ 
+    if (targetPiece !== "") {
+        captureMoves.push(move);
+    }
+}
+
+
+let movesToUse =
+captureMoves.length > 0
+? captureMoves
+: possibleMoves;
+
+let randomMove;
+
+if (
+    document.getElementById(
+        "difficulty"
+    ).value === "easy"
+) {
+
+    randomMove =
+
+        possibleMoves[
+            Math.floor(
+                Math.random()
+                *
+                possibleMoves.length
+            )
+        ];
+
+}
+else {
+
+    randomMove =
+    getBestMove();
+
+}
+let selectedPiece =
+pieces[randomMove.fromRow][randomMove.fromCol];
+
+pieces[randomMove.toRow][randomMove.toCol] =
+selectedPiece;
+
+pieces[randomMove.fromRow][randomMove.fromCol] =
+"";
+
+updateSquare(randomMove.toRow, randomMove.toCol);
+
+updateSquare(randomMove.fromRow, randomMove.fromCol);
+addNotation(selectedPiece, randomMove.toRow, randomMove.toCol);
+
+switchTurn();
+ if (
+    isKingInCheck(currentPlayer) &&
+    !hasAnyLegalMove(currentPlayer)
+) {
+
+    alert(
+        (currentPlayer === "white"
+            ? "White"
+            : "Black") +
+        " is Checkmated!"
+    );
+
+}
+function hasAnyLegalMove(color) {
+
+    for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+        for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+            let piece = pieces[fromRow][fromCol];
+
+            if (
+                (color === "white" && isWhite(piece)) ||
+                (color === "black" && isBlack(piece))
+            ) {
+
+                for (let toRow = 0; toRow < 8; toRow++) {
+
+                    for (let toCol = 0; toCol < 8; toCol++) {
+
+                        if (
+                            canMovePiece(
+                                piece,
+                                fromRow,
+                                fromCol,
+                                toRow,
+                                toCol
+                            )
+                        ) {
+
+                            let capturedPiece = pieces[toRow][toCol];
+
+                            pieces[toRow][toCol] = piece;
+                            pieces[fromRow][fromCol] = "";
+
+                            let inCheck = isKingInCheck(color);
+
+                            pieces[fromRow][fromCol] = piece;
+                            pieces[toRow][toCol] = capturedPiece;
+
+                            if (!inCheck) {
+
+                                return true;
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    return false;
+
+}
+
+function clearHighlights() {
+
+    let squares =
+    document.querySelectorAll(".square");
+
+    squares.forEach(square => {
+
+        square.style.backgroundColor = "";
+
+    });
+
+}
+
+function highlightLegalMoves(row, col) {
+
+    clearHighlights();
+
+    let piece = pieces[row][col];
+
+    for (let targetRow = 0; targetRow < 8; targetRow++) {
+
+        for (let targetCol = 0; targetCol < 8; targetCol++) {
+
+            if (
+                canMovePiece(
+                    piece,
+                    row,
+                    col,
+                    targetRow,
+                    targetCol
+                )
+            ) {
+
+                let square =
+                board.querySelector(
+                    '[data-row="${targetRow}"][data-col="${targetCol}"]'
+                );
+
+                if (square) {
+
+                    square.style.backgroundColor =
+                    "lightgreen";
+
+                }
+
+            }
+
+        }
+
+    }
+
+}
+
+backgroundMusic.play();
+
+function showHint() {
+
+    let possibleMoves = [];
+
+    for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+        for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+            let piece =
+                pieces[fromRow][fromCol];
+
+            if (
+                currentPlayer === "white"
+                && isWhite(piece)
+            ) {
+
+                for (
+                    let toRow = 0;
+                    toRow < 8;
+                    toRow++
+                ) {
+
+                    for (
+                        let toCol = 0;
+                        toCol < 8;
+                        toCol++
+                    ) {
+
+                        if (
+                            canMovePiece(
+                                piece,
+                                fromRow,
+                                fromCol,
+                                toRow,
+                                toCol
+                            )
+                        ) {
+
+                            possibleMoves.push({
+
+                                fromRow,
+
+                                fromCol,
+
+                                toRow,
+
+                                toCol
+
+                            });
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    if (
+        possibleMoves.length > 0
+    ) {
+
+        let randomMove =
+
+            possibleMoves[
+                Math.floor(
+                    Math.random()
+                    *
+                    possibleMoves.length
+                )
+            ];
+
+        alert(
+
+            "Hint:\n" +
+
+            "(" +
+
+            randomMove.fromRow +
+
+            "," +
+
+            randomMove.fromCol +
+
+            ") → (" +
+
+            randomMove.toRow +
+
+            "," +
+
+            randomMove.toCol +
+
+            ")"
+
+        );
+
+    }
+
+}
+
+function getBestMove() {
+
+    let bestMove = null;
+
+    let bestScore = -9999;
+
+    for (
+        let fromRow = 0;
+        fromRow < 8;
+        fromRow++
+    ) {
+
+        for (
+            let fromCol = 0;
+            fromCol < 8;
+            fromCol++
+        ) {
+
+            let piece =
+            pieces[fromRow][fromCol];
+
+            if (
+                isBlack(piece)
+            ) {
+
+                for (
+                    let toRow = 0;
+                    toRow < 8;
+                    toRow++
+                ) {
+
+                    for (
+                        let toCol = 0;
+                        toCol < 8;
+                        toCol++
+                    ) {
+
+                        if (
+
+                            canMovePiece(
+
+                                piece,
+
+                                fromRow,
+
+                                fromCol,
+
+                                toRow,
+
+                                toCol
+
+                            )
+
+                        ) {
+
+                            let capturedPiece =
+                            pieces[toRow][toCol];
+
+pieces[toRow][toCol] = piece;
+pieces[fromRow][fromCol] = "";
+
+let score =
+minimax(
+    2,
+    false
+);
+
+pieces[fromRow][fromCol] = piece;
+pieces[toRow][toCol] =
+capturedPiece;
+
+                            if (
+                                score >
+                                bestScore
+                            ) {
+
+                                bestScore =
+                                score;
+
+                                bestMove = {
+
+                                    fromRow,
+
+                                    fromCol,
+
+                                    toRow,
+
+                                    toCol
+
+                                };
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    return bestMove;
+
+}
+
+
+function getPieceValue(piece) {
+
+    switch (piece) {
+
+        case "♟":
+        case "♙":
+            return 1;
+
+        case "♞":
+        case "♘":
+        case "♝":
+        case "♗":
+            return 3;
+
+        case "♜":
+        case "♖":
+            return 5;
+
+        case "♛":
+        case "♕":
+            return 9;
+
+        case "♚":
+        case "♔":
+            return 100;
+
+        default:
+            return 0;
+
+    }
+
+}
+
+function evaluateBoard() {
+
+    let score = 0;
+
+    for (let row = 0; row < 8; row++) {
+
+        for (let col = 0; col < 8; col++) {
+
+            let piece = pieces[row][col];
+
+            if (isBlack(piece)) {
+
+                score += getPieceValue(piece);
+
+            }
+
+            else if (isWhite(piece)) {
+
+                score -= getPieceValue(piece);
+
+            }
+
+        }
+
+    }
+
+    return score;
+
+}
+
+function minimax(depth, isMaximizing) {
+
+    if (depth === 0) {
+
+        return evaluateBoard();
+
+    }
+
+    if (isMaximizing) {
+
+        let bestScore = -Infinity;
+
+        for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+            for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+                let piece = pieces[fromRow][fromCol];
+
+                if (isBlack(piece)) {
+
+                    for (let toRow = 0; toRow < 8; toRow++) {
+
+                        for (let toCol = 0; toCol < 8; toCol++) {
+
+                            if (
+                                canMovePiece(
+                                    piece,
+                                    fromRow,
+                                    fromCol,
+                                    toRow,
+                                    toCol
+                                )
+                            ) {
+
+                                let capturedPiece =
+                                    pieces[toRow][toCol];
+
+                                pieces[toRow][toCol] = piece;
+
+                                pieces[fromRow][fromCol] = "";
+
+                                let score =
+                                    minimax(
+                                        depth - 1,
+                                        false
+                                    );
+
+                                pieces[fromRow][fromCol] = piece;
+
+                                pieces[toRow][toCol] =
+                                    capturedPiece;
+
+                                bestScore =
+                                    Math.max(
+                                        score,
+                                        bestScore
+                                    );
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        return bestScore;
+
+    }
+    else {
+
+        let bestScore = Infinity;
+
+        for (let fromRow = 0; fromRow < 8; fromRow++) {
+
+            for (let fromCol = 0; fromCol < 8; fromCol++) {
+
+                let piece = pieces[fromRow][fromCol];
+
+                if (isWhite(piece)) {
+
+                    for (let toRow = 0; toRow < 8; toRow++) {
+
+                        for (let toCol = 0; toCol < 8; toCol++) {
+
+                            if (
+                                canMovePiece(
+                                    piece,
+                                    fromRow,
+                                    fromCol,
+                                    toRow,
+                                    toCol
+                                )
+                            ) {
+
+                                let capturedPiece =
+                                    pieces[toRow][toCol];
+
+                                pieces[toRow][toCol] = piece;
+
+                                pieces[fromRow][fromCol] = "";
+
+                                let score =
+                                    minimax(
+                                        depth - 1,
+                                        true
+                                    );
+
+                                pieces[fromRow][fromCol] = piece;
+
+                                pieces[toRow][toCol] =
+                                    capturedPiece;
+
+                                bestScore =
+                                    Math.min(
+                                        score,
+                                        bestScore
+                                    );
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        return bestScore;
+
+    }
+
+}
+
+function evaluateMove(
+    row,
+    col
+) {
+
+    let piece =
+    pieces[row][col];
+
+    if (
+        piece === "♕"
+        ||
+        piece === "♛"
+    ) {
+
+        return 9;
+
+    }
+
+    if (
+        piece === "♖"
+        ||
+        piece === "♜"
+    ) {
+
+        return 5;
+
+    }
+
+    if (
+        piece === "♗"
+        ||
+        piece === "♝"
+        ||
+        piece === "♘"
+        ||
+        piece === "♞"
+    ) {
+
+        return 3;
+
+    }
+
+    if (
+        piece === "♙"
+        ||
+        piece === "♟"
+    ) {
+
+        return 1;
+
+    }
+
+    return 0;
+
+}
+
+function updateTimers() {
+
+    document.getElementById(
+        "whiteTimer"
+    ).innerHTML =
+    "White: " +
+    Math.floor(
+        whiteTime / 60
+    ) +
+    ":" +
+    String(
+        whiteTime % 60
+    ).padStart(
+        2,
+        "0"
+    );
+
+    document.getElementById(
+        "blackTimer"
+    ).innerHTML =
+    "Black: " +
+    Math.floor(
+        blackTime / 60
+    ) +
+    ":" +
+    String(
+        blackTime % 60
+    ).padStart(
+        2,
+        "0"
+    );
+
+}
+
+function showGameOver() {
+
+    let resultDiv =
+    document.createElement("div");
+
+    resultDiv.style.position = "fixed";
+    resultDiv.style.top = "50%";
+    resultDiv.style.left = "50%";
+    resultDiv.style.transform =
+    "translate(-50%, -50%)";
+
+    resultDiv.style.background =
+    "white";
+
+    resultDiv.style.padding =
+    "30px";
+
+    resultDiv.style.border =
+    "3px solid black";
+
+    resultDiv.innerHTML =
+
+    "<h1>🏆 " +
+
+    gameResult +
+
+    "</h1>" +
+
+    '<button onclick="restartGame()">Play Again</button>';
+
+    document.body.appendChild(
+        resultDiv
+    );
+
+}
+
+function toggleDarkMode() {
+
+    document.body.classList.toggle(
+        "dark-mode"
+    );
+
+}
+
+function updateStats() {
+
+    document.getElementById("stats")
+    .innerHTML =
+
+    "Moves: " +
+    totalMoves +
+
+    "<br>Captures: " +
+
+    totalCaptures +
+
+    "<br>Checks: " +
+
+    totalChecks;
+
+}
+
+function changeTheme(theme) {
+
+    document.body.className = theme;    
+}
+
+function saveGame() {
+
+    localStorage.setItem(
+        "chessBoard",
+        JSON.stringify(pieces)
+    );
+
+    alert("Game saved!");
+
+}
+
+function loadGame() {
+
+    let savedBoard =
+    JSON.parse(
+        localStorage.getItem(
+            "chessBoard"
+        )
+    );
+
+    if (savedBoard) {
+
+        pieces = savedBoard;
+
+        for (
+            let row = 0;
+            row < 8;
+            row++
+        ) {
+
+            for (
+                let col = 0;
+                col < 8;
+                col++
+            ) {
+
+                updateSquare(
+                    row,
+                    col
+                );
+
+            }
+
+        }
+
+    }
+
+    alert("Game loaded!");
+
+}
+
+setInterval(function () {
+
+    if (!gameOver) {
+
+        if (currentPlayer === "white") {
+
+            whiteTime--;
+
+        }
+        else {
+
+            blackTime--;
+
+        }
+
+        updateTimers();
+
+    }
+    if (whiteTime <= 0) {
+
+    gameResult = "Black wins on time!";
+
+    gameOver = true;
+
+    showGameOver();
+
+}
+
+if (blackTime <= 0) {
+
+    gameResult = "White wins on time!";
+
+    gameOver = true;
+
+    showGameOver();
+
+}
+
+}, 1000);
+
+function getPieceLetter(piece) {
+
+    if (
+        piece === "♘"
+        ||
+        piece === "♞"
+    ) {
+
+        return "N";
+
+    }
+
+    if (
+        piece === "♗"
+        ||
+        piece === "♝"
+    ) {
+
+        return "B";
+
+    }
+
+    if (
+        piece === "♖"
+        ||
+        piece === "♜"
+    ) {
+
+        return "R";
+
+    }
+
+    if (
+        piece === "♕"
+        ||
+        piece === "♛"
+    ) {
+
+        return "Q";
+
+    }
+
+    if (
+        piece === "♔"
+        ||
+        piece === "♚"
+    ) {
+
+        return "K";
+
+    }
+
+    return "";
+
+}
+
+function getSquareName(
+    row,
+    col
+) {
+
+    let file =
+    String.fromCharCode(
+        97 + col
+    );
+
+    let rank =
+    8 - row;
+
+    return file + rank;
+
+}
+
+function addNotation(
+    piece,
+    row,
+    col
+) {
+
+    let move =
+
+    getPieceLetter(piece)
+
+    +
+
+    getSquareName(
+        row,
+        col
+    );
+notationHistory.push(
+    moveNumber + ". " + move
+);
+
+moveNumber++;
+    document.getElementById(
+        "notation"
+    ).innerHTML =
+
+    notationHistory.join(
+        "<br>"
+    );
+
+}
